@@ -1,17 +1,30 @@
-import { PrismaClient } from '@prisma/client'
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
-import { ensureDb, getDbPath } from './ensure-db'
+import type { PrismaClient as PrismaClientType } from '@prisma/client'
 
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient }
+const globalForPrisma = globalThis as unknown as { prisma: PrismaClientType }
 
-function createClient() {
-  ensureDb()
-  const adapter = new PrismaBetterSqlite3({ url: getDbPath() })
-  return new PrismaClient({ adapter })
+function createPrismaClient(): PrismaClientType {
+  // Importación dinámica para evitar la inicialización en tiempo de compilación (build)
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { PrismaClient } = require('@prisma/client') as { PrismaClient: new (opts?: { datasourceUrl?: string }) => PrismaClientType }
+  return new PrismaClient({
+    datasourceUrl: process.env.DATABASE_URL,
+  })
 }
 
-export const prisma = globalForPrisma.prisma ?? createClient()
+export function getPrisma(): PrismaClientType {
+  if (!globalForPrisma.prisma) {
+    globalForPrisma.prisma = createPrismaClient()
+  }
+  return globalForPrisma.prisma
+}
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+// Proxy para acceso idéntico al PrismaClient estándar, con init lazy
+export const prisma = new Proxy({} as PrismaClientType, {
+  get(_target, prop) {
+    const client = getPrisma()
+    const val = (client as unknown as Record<string | symbol, unknown>)[prop]
+    return typeof val === 'function' ? (val as (...args: unknown[]) => unknown).bind(client) : val
+  },
+})
 
 export default prisma

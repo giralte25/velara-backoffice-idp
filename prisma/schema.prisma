@@ -3,25 +3,26 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "sqlserver"
 }
 
 model Supplier {
-  id            String         @id @default(cuid())
-  name          String
-  taxId         String         @unique
-  email         String?
-  address       String?
-  createdAt     DateTime       @default(now())
+  id             String          @id @default(cuid())
+  name           String
+  taxId          String          @unique
+  iban           String?
+  email          String?
+  address        String?
+  createdAt      DateTime        @default(now())
   purchaseOrders PurchaseOrder[]
-  documents     Document[]
+  documents      Document[]
 }
 
 model PurchaseOrder {
   id           String          @id @default(cuid())
   poNumber     String          @unique
   supplierId   String
-  supplier     Supplier        @relation(fields: [supplierId], references: [id])
+  supplier     Supplier        @relation(fields: [supplierId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   status       String          @default("open")
   totalAmount  Float
   currency     String          @default("EUR")
@@ -35,7 +36,7 @@ model PurchaseOrder {
 model POLine {
   id              String        @id @default(cuid())
   purchaseOrderId String
-  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   sku             String
   description     String
   quantity        Float
@@ -44,33 +45,45 @@ model POLine {
 }
 
 model Document {
-  id             String      @id @default(cuid())
-  filename       String
-  mimeType       String
-  fileBase64     String
-  docType        String      // INVOICE | DELIVERY_NOTE | RETURN
-  status         String      @default("PENDING")
+  id              String         @id @default(cuid())
+  filename        String
+  mimeType        String
+  fileBase64      String         @db.NVarChar(Max)
+  docType         String         // INVOICE | DELIVERY_NOTE | RETURN
+  status          String         @default("PENDING")
   // PENDING | AUTO_APPROVED | NEEDS_REVIEW | APPROVED | REJECTED | EXPORTED
-  confidence     Float?
-  supplierId     String?
-  supplier       Supplier?   @relation(fields: [supplierId], references: [id])
+  confidence      Float?
+  // Campos extraídos como columnas consultables (para queries del agente y analytics)
+  docNumber       String?
+  totalAmount     Float?
+  currency        String?
+  issueDate       DateTime?
+  dueDate         DateTime?
+  flags           String?        @db.NVarChar(Max) // JSON: anomalías detectadas
+  // Auto-relación para duplicados
+  duplicateOfId   String?
+  duplicateOf     Document?      @relation("Duplicates", fields: [duplicateOfId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  duplicates      Document[]     @relation("Duplicates")
+  supplierId      String?
+  supplier        Supplier?      @relation(fields: [supplierId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   purchaseOrderId String?
-  purchaseOrder  PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
-  extractedData  String?     // JSON serializado
-  matchingResult String?     // JSON serializado
-  discrepancies  String?     // JSON serializado
-  notes          String?
-  processedAt    DateTime?
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
-  lineItems      LineItem[]
-  auditLogs      AuditLog[]
+  purchaseOrder   PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  extractedData   String?        @db.NVarChar(Max)
+  matchingResult  String?        @db.NVarChar(Max)
+  discrepancies   String?        @db.NVarChar(Max)
+  notes           String?        @db.NVarChar(Max)
+  processedAt     DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  lineItems       LineItem[]
+  auditLogs       AuditLog[]
+  notifications   Notification[]
 }
 
 model LineItem {
   id          String   @id @default(cuid())
   documentId  String
-  document    Document @relation(fields: [documentId], references: [id])
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   sku         String?
   description String
   quantity    Float
@@ -84,9 +97,21 @@ model LineItem {
 model AuditLog {
   id         String   @id @default(cuid())
   documentId String
-  document   Document @relation(fields: [documentId], references: [id])
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   action     String
   actor      String   @default("system")
-  details    String?  // JSON
+  details    String?  @db.NVarChar(Max)
   createdAt  DateTime @default(now())
+}
+
+model Notification {
+  id         String    @id @default(cuid())
+  type       String    // REVIEW_NEEDED | PAYMENT_DUE | DUPLICATE | ANOMALY | EXPORT_READY
+  severity   String    @default("info") // info | warning | error
+  title      String
+  message    String    @db.NVarChar(Max)
+  documentId String?
+  document   Document? @relation(fields: [documentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  read       Boolean   @default(false)
+  createdAt  DateTime  @default(now())
 }

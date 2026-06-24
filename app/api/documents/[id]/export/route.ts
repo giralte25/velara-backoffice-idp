@@ -5,6 +5,7 @@ import type { ExtractedData } from '@/lib/ai/schemas'
 import type { MatchingResult } from '@/lib/matching'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

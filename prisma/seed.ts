@@ -1,19 +1,15 @@
 import { PrismaClient } from '@prisma/client'
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
-import path from 'path'
 
-const dbPath = path.resolve(process.cwd(), 'dev.db')
-const adapter = new PrismaBetterSqlite3({ url: dbPath })
-const prisma = new PrismaClient({ adapter })
+const prisma = new PrismaClient()
 
 async function main() {
-  // Proveedores de ejemplo
   const suministrosHogar = await prisma.supplier.upsert({
     where: { taxId: 'B12345678' },
     update: {},
     create: {
       name: 'Suministros Hogar SL',
       taxId: 'B12345678',
+      iban: 'ES76 2100 0418 4012 3456 7891',
       email: 'facturas@suministroshogar.es',
       address: 'Calle Mayor 12, 28001 Madrid',
     },
@@ -25,6 +21,7 @@ async function main() {
     create: {
       name: 'DecorTextil SA',
       taxId: 'A98765432',
+      iban: 'ES91 2100 0418 4502 9878 7654',
       email: 'admin@decortextil.com',
       address: 'Pol. Industrial Norte, Nave 5, 50003 Zaragoza',
     },
@@ -36,12 +33,12 @@ async function main() {
     create: {
       name: 'Mobiliario Mediterráneo SL',
       taxId: 'B55566677',
+      iban: 'ES32 0081 0166 3100 0123 4567',
       email: 'contabilidad@mobmed.es',
       address: 'Avda. Mar 78, 46001 Valencia',
     },
   })
 
-  // Pedidos de compra abiertos (para matching)
   const po1 = await prisma.purchaseOrder.upsert({
     where: { poNumber: 'PO-2025-0412' },
     update: {},
