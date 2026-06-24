@@ -4,6 +4,8 @@ import { classifyDocument, extractDocument } from '@/lib/ai/extract'
 import { matchInvoice, matchDeliveryNote, matchReturn } from '@/lib/matching'
 import type { InvoiceData, DeliveryNoteData, ReturnData } from '@/lib/ai/schemas'
 import type { PurchaseOrder } from '@/lib/matching'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -31,6 +33,11 @@ async function getPO(poNumber: string): Promise<PurchaseOrder | undefined> {
 
 export async function POST(req: NextRequest) {
   try {
+    const session = await getServerSession(authOptions)
+    if (!session || session.user?.role === 'Lector') {
+      return NextResponse.json({ error: 'No autorizado. Permisos insuficientes.' }, { status: 403 })
+    }
+
     const formData = await req.formData()
     const file = formData.get('file') as File | null
     if (!file) return NextResponse.json({ error: 'No se recibió ningún archivo' }, { status: 400 })
@@ -105,7 +112,13 @@ export async function POST(req: NextRequest) {
           create: {
             action: 'INGESTED',
             actor: 'system',
-            details: JSON.stringify({ classification, status, matchScore: matchingResult.matchScore }),
+            details: JSON.stringify({ 
+              classification, 
+              status, 
+              matchScore: matchingResult.matchScore,
+              llmModel: process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-4o',
+              filename: file.name
+            }),
           },
         },
       },

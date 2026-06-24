@@ -8,18 +8,18 @@ import { STATUS_LABELS, DOC_TYPE_LABELS, STATUS_COLORS } from '@/lib/types'
 
 const TYPE_ICONS: Record<DocType, React.ReactNode> = {
   INVOICE: (
-    <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-      <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4" />
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4" />
     </svg>
   ),
   DELIVERY_NOTE: (
-    <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-      <path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
     </svg>
   ),
   RETURN: (
-    <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-      <path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
     </svg>
   ),
 }
@@ -27,42 +27,28 @@ const TYPE_ICONS: Record<DocType, React.ReactNode> = {
 function StatusBadge({ status }: { status: DocStatus }) {
   const s = STATUS_COLORS[status]
   return (
-    <span style={{
-      display: 'inline-flex', alignItems: 'center', gap: 5,
-      padding: '3px 9px',
-      background: s.bg, color: s.text,
-      fontSize: 11, fontWeight: 600,
-    }}>
-      <span style={{ width: 5, height: 5, background: s.dot, flexShrink: 0 }} />
+    <span 
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider border"
+      style={{ background: s.bg, color: s.text, borderColor: `${s.dot}30` }}
+    >
+      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: s.dot }} />
       {STATUS_LABELS[status]}
     </span>
   )
 }
 
 function ConfidenceBar({ value }: { value: number | null }) {
-  if (value === null) return <span style={{ color: '#cbd5e1', fontSize: 12 }}>—</span>
+  if (value === null) return <span className="text-slate-300 text-xs font-medium">—</span>
   const pct = Math.round(value * 100)
-  const color = pct >= 85 ? '#2563eb' : pct >= 70 ? '#3b82f6' : '#93c5fd'
+  const colorClass = pct >= 85 ? 'bg-blue-600' : pct >= 70 ? 'bg-blue-400' : 'bg-blue-300'
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <div style={{ width: 52, height: 3, background: '#dbeafe' }}>
-        <div style={{ width: `${pct}%`, height: '100%', background: color }} />
+    <div className="flex items-center gap-2">
+      <div className="w-14 h-1.5 bg-blue-100 rounded-full overflow-hidden">
+        <div className={`h-full ${colorClass} rounded-full transition-all duration-1000 ease-out`} style={{ width: `${pct}%` }} />
       </div>
-      <span style={{ fontSize: 12, color: '#475569', fontWeight: 500 }}>{pct}%</span>
+      <span className="text-xs text-slate-600 font-semibold">{pct}%</span>
     </div>
   )
-}
-
-const CARD: React.CSSProperties = {
-  background: '#fff',
-  border: '1px solid #e2e8f0',
-  padding: '20px 24px',
-}
-
-const SELECT: React.CSSProperties = {
-  fontSize: 12, border: '1px solid #e2e8f0',
-  padding: '6px 10px', background: '#fff', color: '#475569',
-  outline: 'none', cursor: 'pointer',
 }
 
 export default function InboxPage() {
@@ -100,7 +86,7 @@ export default function InboxPage() {
         fd.append('file', file)
         await axios.post('/api/ingest', fd)
       }
-      setUploadMsg({ type: 'ok', text: `${files.length > 1 ? files.length + ' documentos' : `"${files[0].name}"`} procesados.` })
+      setUploadMsg({ type: 'ok', text: `${files.length > 1 ? files.length + ' documentos' : `"${files[0].name}"`} procesados exitosamente.` })
       await fetchDocs()
     } catch (err: unknown) {
       const msg = axios.isAxiosError(err) ? (err.response?.data?.error ?? err.message) : String(err)
@@ -115,41 +101,34 @@ export default function InboxPage() {
   const exported     = docs.filter(d => d.status === 'EXPORTED').length
 
   return (
-    <div>
+    <div className="animate-in fade-in duration-500">
       {/* Page header */}
-      <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', margin: 0 }}>Bandeja de documentos</h1>
-        <p style={{ fontSize: 13, color: '#64748b', margin: '4px 0 0' }}>
+      <div className="mb-8">
+        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 m-0">Bandeja de documentos</h1>
+        <p className="text-sm font-medium text-slate-500 mt-1">
           Procesamiento inteligente con Azure Document Intelligence
         </p>
       </div>
 
       {/* KPI row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, marginBottom: 24, background: '#e2e8f0', border: '1px solid #e2e8f0' }}>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
         {[
-          { label: 'Requieren revisión', value: needsReview },
-          { label: 'Auto-aprobados',     value: autoApproved },
-          { label: 'Exportados a SAP',   value: exported },
+          { label: 'Requieren revisión', value: needsReview, color: 'text-amber-600', bg: 'bg-amber-500/10' },
+          { label: 'Auto-aprobados',     value: autoApproved, color: 'text-emerald-600', bg: 'bg-emerald-500/10' },
+          { label: 'Exportados a SAP',   value: exported, color: 'text-blue-600', bg: 'bg-blue-500/10' },
         ].map(k => (
-          <div key={k.label} style={{ background: '#fff', padding: '18px 24px' }}>
-            <p style={{ fontSize: 11, fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: 0.7, margin: 0 }}>{k.label}</p>
-            <p style={{ fontSize: 30, fontWeight: 700, color: '#1d4ed8', margin: '6px 0 0' }}>{k.value}</p>
+          <div key={k.label} className="glass-card p-5 relative overflow-hidden group hover:-translate-y-0.5 transition-transform duration-300">
+            <div className={`absolute -right-6 -top-6 w-24 h-24 ${k.bg} rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500`} />
+            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest m-0 relative z-10">{k.label}</p>
+            <p className={`text-4xl font-extrabold ${k.color} mt-2 relative z-10 tracking-tight`}>{k.value}</p>
           </div>
         ))}
       </div>
 
       {/* Upload zone */}
       <div
-        style={{
-          ...CARD,
-          borderStyle: dragOver ? 'solid' : 'dashed',
-          borderColor: dragOver ? '#3b82f6' : '#cbd5e1',
-          background: dragOver ? '#eff6ff' : '#fff',
-          cursor: 'pointer',
-          marginBottom: 20,
-          textAlign: 'center',
-          transition: 'border-color 0.1s, background 0.1s',
-        }}
+        className={`relative glass-card border-2 border-dashed mb-6 text-center cursor-pointer transition-all duration-300 flex flex-col items-center justify-center p-8 overflow-hidden
+          ${dragOver ? 'border-blue-400 bg-blue-50/80 scale-[1.01]' : 'border-slate-300 hover:border-blue-300 hover:bg-slate-50/50'}`}
         onDragOver={e => { e.preventDefault(); setDragOver(true) }}
         onDragLeave={() => setDragOver(false)}
         onDrop={e => { e.preventDefault(); setDragOver(false); handleUpload(e.dataTransfer.files) }}
@@ -160,48 +139,57 @@ export default function InboxPage() {
           type="file"
           accept=".pdf,image/jpeg,image/png,image/webp"
           multiple
-          style={{ display: 'none' }}
+          className="hidden"
           onChange={e => handleUpload(e.target.files)}
         />
         {uploading ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '4px 0' }}>
-            <svg style={{ animation: 'spin 1s linear infinite' }} width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
-              <circle cx="12" cy="12" r="10" stroke="#3b82f6" strokeWidth="3" strokeDasharray="40 20" />
-            </svg>
-            <span style={{ fontSize: 13, fontWeight: 500, color: '#1d4ed8' }}>Procesando con Azure AI…</span>
+          <div className="flex flex-col items-center gap-3 py-2 animate-in zoom-in-95 duration-300">
+            <div className="relative">
+              <svg className="animate-spin w-10 h-10 text-blue-200" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                <path className="text-blue-600" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              </svg>
+            </div>
+            <span className="text-sm font-bold text-blue-700">Procesando con Azure AI…</span>
           </div>
         ) : (
-          <div style={{ padding: '4px 0' }}>
-            <svg width="26" height="26" fill="none" stroke="#93c5fd" strokeWidth="1.5" viewBox="0 0 24 24" style={{ margin: '0 auto 8px', display: 'block' }}>
-              <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-            <p style={{ fontSize: 13, fontWeight: 600, color: '#334155', margin: 0 }}>Arrastra documentos aquí o haz clic</p>
-            <p style={{ fontSize: 11, color: '#94a3b8', margin: '3px 0 0' }}>PDF, JPEG, PNG, WEBP · Facturas, albaranes y devoluciones</p>
+          <div className="py-2">
+            <div className="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
+              <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            </div>
+            <p className="text-sm font-bold text-slate-700 m-0">Arrastra documentos aquí o haz clic para buscar</p>
+            <p className="text-[11px] font-medium text-slate-400 mt-1.5">PDF, JPEG, PNG, WEBP · Facturas, albaranes y devoluciones</p>
           </div>
         )}
       </div>
 
       {uploadMsg && (
-        <div style={{
-          marginBottom: 16, padding: '10px 14px', fontSize: 12,
-          background: uploadMsg.type === 'ok' ? '#eff6ff' : '#f1f5f9',
-          color: uploadMsg.type === 'ok' ? '#1e40af' : '#334155',
-          border: `1px solid ${uploadMsg.type === 'ok' ? '#bfdbfe' : '#e2e8f0'}`,
-        }}>
+        <div className={`mb-6 px-4 py-3 text-sm font-medium rounded-xl border flex items-center gap-3 animate-in slide-in-from-top-2
+          ${uploadMsg.type === 'ok' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-800 border-red-200'}`}>
+          <div className={`w-2 h-2 rounded-full ${uploadMsg.type === 'ok' ? 'bg-emerald-500' : 'bg-red-500'}`} />
           {uploadMsg.text}
         </div>
       )}
 
       {/* Filters */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-        <select style={SELECT} value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <select 
+          className="text-xs font-semibold border border-slate-200 bg-white text-slate-600 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-shadow cursor-pointer shadow-sm"
+          value={filterStatus} 
+          onChange={e => setFilterStatus(e.target.value)}
+        >
           <option value="">Todos los estados</option>
           {(Object.keys(STATUS_LABELS) as DocStatus[]).map(s => (
             <option key={s} value={s}>{STATUS_LABELS[s]}</option>
           ))}
         </select>
-        <select style={SELECT} value={filterType} onChange={e => setFilterType(e.target.value)}>
+        <select 
+          className="text-xs font-semibold border border-slate-200 bg-white text-slate-600 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-shadow cursor-pointer shadow-sm"
+          value={filterType} 
+          onChange={e => setFilterType(e.target.value)}
+        >
           <option value="">Todos los tipos</option>
           {(Object.keys(DOC_TYPE_LABELS) as DocType[]).map(t => (
             <option key={t} value={t}>{DOC_TYPE_LABELS[t]}</option>
@@ -209,96 +197,108 @@ export default function InboxPage() {
         </select>
         <button
           onClick={fetchDocs}
-          style={{ fontSize: 12, color: '#3b82f6', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 500 }}
+          className="text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-100 rounded-lg px-3 py-2 transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm"
         >
-          ↻ Actualizar
+          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Actualizar
         </button>
-        <span style={{ marginLeft: 'auto', fontSize: 12, color: '#94a3b8' }}>
+        <span className="ml-auto text-xs font-semibold text-slate-400">
           {docs.length} documento{docs.length !== 1 ? 's' : ''}
         </span>
       </div>
 
       {/* Table */}
-      <div style={{ ...CARD, padding: 0, overflow: 'hidden' }}>
-        {loading ? (
-          <div style={{ padding: '60px 0', textAlign: 'center', color: '#94a3b8', fontSize: 13 }}>Cargando…</div>
-        ) : docs.length === 0 ? (
-          <div style={{ padding: '60px 0', textAlign: 'center', color: '#94a3b8', fontSize: 13 }}>
-            Sin documentos. Sube uno para empezar.
-          </div>
-        ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-            <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                {['Tipo', 'Archivo', 'Proveedor', 'Pedido', 'Estado', 'Confianza', 'Discrepancias', 'Fecha', ''].map(h => (
-                  <th key={h} style={{
-                    textAlign: 'left', padding: '10px 16px',
-                    fontSize: 11, fontWeight: 600, color: '#94a3b8',
-                    textTransform: 'uppercase', letterSpacing: 0.6, whiteSpace: 'nowrap',
-                  }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {docs.map((doc, i) => (
-                <tr
-                  key={doc.id}
-                  style={{ borderBottom: i < docs.length - 1 ? '1px solid #f1f5f9' : 'none' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#f8fafc')}
-                  onMouseLeave={e => (e.currentTarget.style.background = '')}
-                >
-                  <td style={{ padding: '12px 16px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#3b82f6' }}>
-                      {TYPE_ICONS[doc.docType]}
-                      <span style={{ fontSize: 12, color: '#64748b' }}>{DOC_TYPE_LABELS[doc.docType]}</span>
-                    </div>
-                  </td>
-                  <td style={{ padding: '12px 16px', maxWidth: 200 }}>
-                    <p style={{ margin: 0, fontWeight: 500, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.filename}</p>
-                    <p style={{ margin: '2px 0 0', fontSize: 11, color: '#94a3b8' }}>{doc.lineCount} línea{doc.lineCount !== 1 ? 's' : ''}</p>
-                  </td>
-                  <td style={{ padding: '12px 16px', color: '#475569' }}>
-                    {doc.supplierName ?? <span style={{ color: '#cbd5e1' }}>—</span>}
-                  </td>
-                  <td style={{ padding: '12px 16px' }}>
-                    {doc.poNumber
-                      ? <span style={{ fontFamily: 'monospace', fontSize: 12, background: '#eff6ff', color: '#1d4ed8', padding: '2px 7px', fontWeight: 600 }}>{doc.poNumber}</span>
-                      : <span style={{ color: '#cbd5e1' }}>—</span>}
-                  </td>
-                  <td style={{ padding: '12px 16px' }}><StatusBadge status={doc.status} /></td>
-                  <td style={{ padding: '12px 16px' }}><ConfidenceBar value={doc.confidence} /></td>
-                  <td style={{ padding: '12px 16px' }}>
-                    {doc.discrepancies.length > 0 ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, color: '#1e40af' }}>
-                        <span style={{ width: 5, height: 5, background: '#3b82f6' }} />
-                        {doc.discrepancies.length}
-                      </span>
-                    ) : (
-                      <span style={{ fontSize: 12, color: '#3b82f6', fontWeight: 600 }}>✓</span>
-                    )}
-                  </td>
-                  <td style={{ padding: '12px 16px', color: '#94a3b8', fontSize: 12, whiteSpace: 'nowrap' }}>
-                    {new Date(doc.createdAt).toLocaleDateString('es-ES')}
-                  </td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <Link
-                      href={`/review/${doc.id}`}
-                      style={{
-                        fontSize: 12, fontWeight: 600, color: '#1d4ed8',
-                        textDecoration: 'none', padding: '5px 12px',
-                        border: '1px solid #bfdbfe',
-                        background: '#eff6ff',
-                        display: 'inline-block',
-                      }}
-                    >
-                      Revisar →
-                    </Link>
-                  </td>
+      <div className="glass-card overflow-hidden">
+        <div className="overflow-x-auto">
+          {loading ? (
+            <div className="py-20 text-center flex flex-col items-center gap-3">
+              <svg className="animate-spin w-6 h-6 text-blue-400" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                <path className="text-blue-600" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              </svg>
+              <span className="text-sm font-semibold text-slate-400">Cargando bandeja...</span>
+            </div>
+          ) : docs.length === 0 ? (
+            <div className="py-20 text-center flex flex-col items-center">
+              <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mb-3">
+                <svg className="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <span className="text-sm font-semibold text-slate-400">Sin documentos. Sube uno para empezar.</span>
+            </div>
+          ) : (
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr className="bg-slate-50/50 border-b border-slate-200">
+                  {['Tipo', 'Archivo', 'Proveedor', 'Pedido', 'Estado', 'Confianza', 'Discrepancias', 'Fecha', ''].map(h => (
+                    <th key={h} className="px-5 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-widest whitespace-nowrap">
+                      {h}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white/30">
+                {docs.map((doc) => (
+                  <tr
+                    key={doc.id}
+                    className="group hover:bg-white/80 transition-colors"
+                  >
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-2 text-blue-600 bg-blue-50 w-fit px-2.5 py-1.5 rounded-md">
+                        {TYPE_ICONS[doc.docType]}
+                        <span className="text-[11px] font-bold tracking-wide">{DOC_TYPE_LABELS[doc.docType]}</span>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 max-w-[220px]">
+                      <p className="m-0 font-bold text-slate-800 truncate">{doc.filename}</p>
+                      <p className="m-0 mt-0.5 text-[11px] font-medium text-slate-400">{doc.lineCount} línea{doc.lineCount !== 1 ? 's' : ''}</p>
+                    </td>
+                    <td className="px-5 py-4 font-medium text-slate-600">
+                      {doc.supplierName ?? <span className="text-slate-300">—</span>}
+                    </td>
+                    <td className="px-5 py-4">
+                      {doc.poNumber ? (
+                        <span className="font-mono text-[11px] bg-indigo-50 text-indigo-700 px-2 py-1 rounded font-bold border border-indigo-100">
+                          {doc.poNumber}
+                        </span>
+                      ) : <span className="text-slate-300">—</span>}
+                    </td>
+                    <td className="px-5 py-4 whitespace-nowrap"><StatusBadge status={doc.status} /></td>
+                    <td className="px-5 py-4 whitespace-nowrap"><ConfidenceBar value={doc.confidence} /></td>
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      {doc.discrepancies.length > 0 ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-100">
+                          <span className="w-1.5 h-1.5 bg-rose-500 rounded-full" />
+                          {doc.discrepancies.length} alertas
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-100">
+                          <svg className="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>
+                          Perfecto
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-5 py-4 text-[11px] font-semibold text-slate-400 whitespace-nowrap">
+                      {new Date(doc.createdAt).toLocaleDateString('es-ES')}
+                    </td>
+                    <td className="px-5 py-4 text-right">
+                      <Link
+                        href={`/review/${doc.id}`}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 shadow-sm px-3 py-1.5 rounded-lg hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50 hover:shadow transition-all"
+                      >
+                        Revisar
+                        <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/></svg>
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       </div>
     </div>
   )
