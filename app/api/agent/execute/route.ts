@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { buildSapPayload } from '@/lib/sap/export'
 import { classifyDocument, extractDocument } from '@/lib/ai/extract'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -13,6 +15,11 @@ export const maxDuration = 60
  */
 export async function POST(req: NextRequest) {
   try {
+    const session = await getServerSession(authOptions)
+    if (!session || session.user?.role === 'Lector') {
+      return NextResponse.json({ error: 'No autorizado. Permisos insuficientes.' }, { status: 403 })
+    }
+
     const { action, documentId, razon, toolCallId } = await req.json()
 
     if (!action || !documentId) {

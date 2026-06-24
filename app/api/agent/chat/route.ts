@@ -2,6 +2,8 @@ import { streamText, stepCountIs } from 'ai'
 import { NextRequest } from 'next/server'
 import { getAzureModel } from '@/lib/ai/client'
 import { allTools } from '@/lib/agent/tools'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -32,6 +34,11 @@ Ayudas al equipo de back-office a gestionar facturas de proveedores, albaranes d
 Profesional, conciso y orientado a resolver problemas. Responde siempre en español. Cuando presentes listas de documentos o datos, usa formato estructurado y claro.`
 
 export async function POST(req: NextRequest) {
+  const session = await getServerSession(authOptions)
+  if (!session) {
+    return new Response(JSON.stringify({ error: 'No autorizado' }), { status: 401, headers: { 'Content-Type': 'application/json' } })
+  }
+
   let messages
   try {
     const body = await req.json()
