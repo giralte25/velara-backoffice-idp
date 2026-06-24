@@ -17,7 +17,8 @@ export async function GET(req: NextRequest) {
     orderBy: { createdAt: 'desc' },
   })
 
-  return NextResponse.json(docs.map(d => ({
+  type DocWithRelations = typeof docs[number]
+  return NextResponse.json(docs.map((d: DocWithRelations) => ({
     id: d.id,
     filename: d.filename,
     docType: d.docType,
