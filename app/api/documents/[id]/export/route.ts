@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { buildSapPayload } from '@/lib/sap/export'
 import type { ExtractedData } from '@/lib/ai/schemas'
 import type { MatchingResult } from '@/lib/matching'
@@ -7,7 +9,12 @@ import type { MatchingResult } from '@/lib/matching'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getServerSession(authOptions)
+  if (!session || session.user?.role === 'Lector') {
+    return NextResponse.json({ error: 'No autorizado. Permisos insuficientes.' }, { status: 403 })
+  }
+
   const { id } = await params
 
   const doc = await prisma.document.findUnique({ where: { id } })
