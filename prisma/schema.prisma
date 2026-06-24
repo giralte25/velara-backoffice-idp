@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Supplier {
+  id            String         @id @default(cuid())
+  name          String
+  taxId         String         @unique
+  email         String?
+  address       String?
+  createdAt     DateTime       @default(now())
+  purchaseOrders PurchaseOrder[]
+  documents     Document[]
+}
+
+model PurchaseOrder {
+  id           String          @id @default(cuid())
+  poNumber     String          @unique
+  supplierId   String
+  supplier     Supplier        @relation(fields: [supplierId], references: [id])
+  status       String          @default("open")
+  totalAmount  Float
+  currency     String          @default("EUR")
+  issueDate    DateTime
+  expectedDate DateTime?
+  createdAt    DateTime        @default(now())
+  lines        POLine[]
+  documents    Document[]
+}
+
+model POLine {
+  id              String        @id @default(cuid())
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  sku             String
+  description     String
+  quantity        Float
+  unitPrice       Float
+  unit            String        @default("UN")
+}
+
+model Document {
+  id             String      @id @default(cuid())
+  filename       String
+  mimeType       String
+  fileBase64     String
+  docType        String      // INVOICE | DELIVERY_NOTE | RETURN
+  status         String      @default("PENDING")
+  // PENDING | AUTO_APPROVED | NEEDS_REVIEW | APPROVED | REJECTED | EXPORTED
+  confidence     Float?
+  supplierId     String?
+  supplier       Supplier?   @relation(fields: [supplierId], references: [id])
+  purchaseOrderId String?
+  purchaseOrder  PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
+  extractedData  String?     // JSON serializado
+  matchingResult String?     // JSON serializado
+  discrepancies  String?     // JSON serializado
+  notes          String?
+  processedAt    DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  lineItems      LineItem[]
+  auditLogs      AuditLog[]
+}
+
+model LineItem {
+  id          String   @id @default(cuid())
+  documentId  String
+  document    Document @relation(fields: [documentId], references: [id])
+  sku         String?
+  description String
+  quantity    Float
+  unitPrice   Float?
+  unit        String?
+  vatRate     Float?
+  total       Float?
+  confidence  Float?
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id])
+  action     String
+  actor      String   @default("system")
+  details    String?  // JSON
+  createdAt  DateTime @default(now())
+}
