@@ -20,7 +20,7 @@ async function getPO(poNumber: string): Promise<PurchaseOrder | undefined> {
     supplierName: po.supplier.name,
     supplierTaxId: po.supplier.taxId,
     totalAmount: po.totalAmount,
-    lines: po.lines.map(l => ({
+    lines: po.lines.map((l: { sku: string; description: string; quantity: number; unitPrice: number }) => ({
       sku: l.sku,
       description: l.description,
       quantity: l.quantity,
