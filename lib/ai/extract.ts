@@ -15,7 +15,7 @@ import {
 // 'di' = Azure Document Intelligence (real, recomendado)
 // 'openai' = Azure OpenAI GPT-4o multimodal
 // 'mock' = datos de ejemplo sin Azure
-const EXTRACTION_MODE = process.env.EXTRACTION_MODE ?? (USE_MOCK ? 'mock' : 'di')
+const EXTRACTION_MODE = (process.env.EXTRACTION_MODE ?? (USE_MOCK ? 'mock' : 'di')).trim()
 
 const CLASSIFY_PROMPT = `Eres un experto en documentos administrativos de compras para una empresa de retail.
 Analiza el documento adjunto y determina:
