@@ -103,8 +103,9 @@ export default function InboxPage() {
       setUploadMsg({ type: 'ok', text: `${files.length > 1 ? files.length + ' documentos' : `"${files[0].name}"`} procesados.` })
       await fetchDocs()
     } catch (err: unknown) {
+      const detail = axios.isAxiosError(err) ? (err.response?.data?.detail ?? '') : ''
       const msg = axios.isAxiosError(err) ? (err.response?.data?.error ?? err.message) : String(err)
-      setUploadMsg({ type: 'err', text: msg })
+      setUploadMsg({ type: 'err', text: detail ? `${msg}: ${detail}` : msg })
     } finally {
       setUploading(false)
     }
