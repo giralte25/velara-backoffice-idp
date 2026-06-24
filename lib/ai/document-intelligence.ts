@@ -163,7 +163,7 @@ export async function extractDeliveryNoteWithDI(base64: string, mimeType: string
 
   // Extraer líneas de tabla (busca filas con cantidad + descripción)
   const lineRegex = /([A-Z0-9\-]{4,20})\s+([\w\s,áéíóúñÁÉÍÓÚÑ]{5,50})\s+(\d+(?:[.,]\d+)?)\s*(UN|UDS?|KG|M|ML|L|PCS?)?/gi
-  const lines = []
+  const lines: Array<{ sku: string; description: string; quantity: number; unit: string; confidence: number }> = []
   let m
   while ((m = lineRegex.exec(text)) !== null) {
     lines.push({
@@ -210,7 +210,7 @@ export async function extractReturnWithDI(base64: string, mimeType: string) {
   else if (excessKeywords.some(k => lowerText.includes(k))) reason = 'EXCESS_QUANTITY'
 
   const lineRegex = /([A-Z0-9\-]{4,20})\s+([\w\s,áéíóúñÁÉÍÓÚÑ]{5,50})\s+(\d+(?:[.,]\d+)?)/gi
-  const lines = []
+  const lines: Array<{ sku: string; description: string; quantity: number; confidence: number }> = []
   let m
   while ((m = lineRegex.exec(text)) !== null) {
     lines.push({ sku: m[1], description: m[2].trim(), quantity: parseFloat(m[3].replace(',', '.')), confidence: 0.7 })
